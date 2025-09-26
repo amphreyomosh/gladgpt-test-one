@@ -1,13 +1,18 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
-import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
-import { openaiService } from "./openai";
-import { insertConversationSchema, insertMessageSchema } from "@shared/schema";
+import { storage } from "./storage.js";
+import { setupAuth, isAuthenticated } from "./auth.js";
+import { enhancedOpenAIService } from "./openai.js";
+import { insertConversationSchema, insertMessageSchema } from "../shared/schema.js";
 import multer from "multer";
-import fs from "fs/promises";
-import path from "path";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from 'node:url';
+
+// Get the current file's directory name in ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // File upload configuration
 const upload = multer({
@@ -40,15 +45,23 @@ interface WebSocketClient extends WebSocket {
   conversationId?: string;
 }
 
-export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
+export function registerRoutes(app: Express): void {
+  // Auth middleware - we'll call this without await since we can't make this function async
+  setupAuth(app).catch(err => {
+    console.error('Failed to set up auth:', err);
+  });
 
   // WebSocket setup
   const httpServer = createServer(app);
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
   
   const clients = new Map<string, WebSocketClient>();
+  
+  // Start the WebSocket server on a different port
+  const wsPort = 5001;
+  httpServer.listen(wsPort, '0.0.0.0', () => {
+    console.log(`WebSocket server running on ws://localhost:${wsPort}/ws`);
+  });
 
   wss.on('connection', (ws: WebSocketClient, req) => {
     console.log('WebSocket client connected');
@@ -89,22 +102,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Auth routes are now handled in auth.ts
 
   // Conversation routes
   app.get('/api/conversations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const conversations = await storage.getConversations(userId);
       res.json(conversations);
     } catch (error) {
@@ -115,7 +118,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/conversations/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const conversationId = req.params.id;
       const conversation = await storage.getConversation(conversationId, userId);
       
@@ -132,7 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/conversations', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const validatedData = insertConversationSchema.parse({
         ...req.body,
         userId,
@@ -148,7 +151,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/conversations/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const conversationId = req.params.id;
       
       // Verify ownership
@@ -167,7 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/conversations/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const conversationId = req.params.id;
       
       const deleted = await storage.deleteConversation(conversationId, userId);
@@ -185,7 +188,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Message routes
   app.post('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const conversationId = req.params.id;
       
       // Verify conversation ownership
@@ -227,11 +230,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           messages.push({ role: 'user', content });
 
           // Generate AI response
-          const aiResponse = await openaiService.generateResponse(
+          const enhancedResponse = await enhancedOpenAIService.generateResponse(
             messages,
             conversation.aiMode as any,
             fileAnalyses
           );
+          
+          const aiResponse = enhancedResponse.mainResponse;
 
           // Create AI message
           const aiMessage = await storage.createMessage({
@@ -277,7 +282,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error("AI response error:", aiError);
           
           // Create a fallback response instead of failing completely
-          const fallbackResponse = "I apologize, but I'm currently experiencing technical difficulties with my AI models. Please check your OpenAI API key has access to at least one of these models: gpt-3.5-turbo, gpt-4, or contact support for assistance.";
+          const fallbackResponse = "I apologize, but I'm currently experiencing technical difficulties with my AI models. Please check your OpenAI API key has access to at least one of these models: gpt-4.1-nano-2025-04-14, gpt-4.1-mini-2025-04-14, or contact support for assistance.";
           
           try {
             const aiMessage = await storage.createMessage({
@@ -317,7 +322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // File upload routes
   app.post('/api/upload', isAuthenticated, upload.array('files', 5), async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const files = req.files as Express.Multer.File[];
       
       if (!files || files.length === 0) {
@@ -349,7 +354,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } else if (file.mimetype.startsWith('image/')) {
             const imageBuffer = await fs.readFile(file.path);
             const base64Image = imageBuffer.toString('base64');
-            content = await openaiService.analyzeImage(base64Image);
+            const imageAnalysis = await enhancedOpenAIService.analyzeImage(base64Image);
+            content = imageAnalysis.mainResponse;
           } else if (file.mimetype === 'application/pdf' || file.mimetype.includes('document')) {
             // For PDFs and documents, we'd normally use a PDF parser
             // For now, we'll indicate it's a document that needs processing
@@ -384,7 +390,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Search messages
   app.get('/api/search', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const query = req.query.q as string;
       
       if (!query) {
@@ -398,6 +404,4 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Search failed" });
     }
   });
-
-  return httpServer;
 }

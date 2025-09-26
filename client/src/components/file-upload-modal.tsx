@@ -152,7 +152,7 @@ export default function FileUploadModal({ isOpen, onClose, onUpload }: FileUploa
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-grok-sidebar border-gray-700 max-w-md">
+      <DialogContent className="bg-app-sidebar border-gray-700 max-w-md">
         <DialogHeader>
           <DialogTitle className="text-white">Attach Files</DialogTitle>
         </DialogHeader>
@@ -163,7 +163,7 @@ export default function FileUploadModal({ isOpen, onClose, onUpload }: FileUploa
             className={cn(
               "border-2 border-dashed rounded-lg p-8 text-center transition-colors",
               isDragOver 
-                ? "border-grok-blue bg-grok-blue/10" 
+                ? "border-app-blue bg-app-blue/10" 
                 : "border-gray-600 hover:border-gray-500"
             )}
             onDrop={handleDrop}
@@ -190,7 +190,7 @@ export default function FileUploadModal({ isOpen, onClose, onUpload }: FileUploa
           {files.length > 0 && (
             <div className="space-y-2 max-h-40 overflow-y-auto">
               {files.map((file, index) => (
-                <div key={index} className="flex items-center space-x-3 p-2 bg-grok-bubble rounded-lg">
+                <div key={index} className="flex items-center space-x-3 p-2 bg-app-bubble rounded-lg">
                   {getFileIcon(file)}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-white truncate">{file.name}</p>
@@ -233,7 +233,7 @@ export default function FileUploadModal({ isOpen, onClose, onUpload }: FileUploa
             <Button 
               onClick={handleUpload}
               disabled={files.length === 0 || uploadMutation.isPending}
-              className="bg-grok-blue hover:bg-blue-600"
+              className="bg-app-blue hover:bg-blue-600"
             >
               {uploadMutation.isPending ? 'Uploading...' : 'Upload'}
             </Button>

@@ -34,9 +34,9 @@ export default function Chat() {
 
   if (isLoading) {
     return (
-      <div className="h-screen bg-grok-dark flex items-center justify-center">
+      <div className="h-screen bg-app-dark flex items-center justify-center">
         <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-grok-blue rounded-lg flex items-center justify-center animate-pulse">
+          <div className="w-8 h-8 bg-app-blue rounded-lg flex items-center justify-center animate-pulse">
             <i className="fas fa-robot text-white text-sm"></i>
           </div>
           <span className="text-white">Loading...</span>
@@ -50,7 +50,7 @@ export default function Chat() {
   }
 
   return (
-    <div className="flex h-screen bg-grok-dark text-white">
+    <div className="flex h-screen bg-app-dark text-white">
       {/* Sidebar */}
       <Sidebar 
         isOpen={sidebarOpen} 

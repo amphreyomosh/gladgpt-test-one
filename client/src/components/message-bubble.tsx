@@ -46,7 +46,7 @@ export default function MessageBubble({ message, isUser, user }: MessageBubblePr
     return (
       <div className="flex justify-end">
         <div className="max-w-3xl">
-          <div className="bg-grok-blue text-white rounded-2xl rounded-br-sm px-4 py-3">
+          <div className="bg-app-blue text-white rounded-2xl rounded-br-sm px-4 py-3">
             <ReactMarkdown>
               {message.content}
             </ReactMarkdown>
@@ -64,11 +64,11 @@ export default function MessageBubble({ message, isUser, user }: MessageBubblePr
 
   return (
     <div className="flex items-start space-x-3">
-      <div className="w-8 h-8 bg-grok-blue rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+      <div className="w-8 h-8 bg-app-blue rounded-full flex items-center justify-center flex-shrink-0 mt-1">
         <Bot className="w-4 h-4 text-white" />
       </div>
       <div className="flex-1 max-w-3xl">
-        <div className="bg-grok-bubble text-white rounded-2xl rounded-bl-sm px-4 py-3">
+        <div className="bg-app-bubble text-white rounded-2xl rounded-bl-sm px-4 py-3">
           <ReactMarkdown 
             components={{
               code: ({ inline, className, children, ...props }) => {
@@ -119,7 +119,7 @@ export default function MessageBubble({ message, isUser, user }: MessageBubblePr
                 <strong className="font-semibold text-white">{children}</strong>
               ),
               blockquote: ({ children }) => (
-                <blockquote className="border-l-4 border-grok-blue pl-4 italic text-gray-300 my-3">
+                <blockquote className="border-l-4 border-app-blue pl-4 italic text-gray-300 my-3">
                   {children}
                 </blockquote>
               ),

@@ -24,13 +24,13 @@
   --ring: hsl(20, 14.3%, 4.1%);
   --radius: 0.5rem;
 
-  /* Grok-specific colors */
-  --grok-dark: hsl(0, 0%, 10%);
-  --grok-sidebar: hsl(0, 0%, 16%);
-  --grok-bubble: hsl(0, 0%, 23%);
-  --grok-blue: hsl(202, 89%, 53%);
-  --grok-success: hsl(158, 100%, 36%);
-  --grok-error: hsl(336, 87%, 55%);
+  /* App-specific colors */
+  --app-dark: hsl(221, 39%, 11%);
+  --app-sidebar: hsl(221, 39%, 11%);
+  --app-bubble: hsl(221, 39%, 11%);
+  --app-blue: hsl(202, 89%, 53%);
+  --app-success: hsl(158, 77%, 47%);
+  --app-error: hsl(336, 87%, 55%);
 }
 
 .dark {
@@ -66,46 +66,46 @@
   }
 }
 
-/* Grok-specific utility classes */
+/* App-specific utility classes */
 @layer utilities {
-  .bg-grok-dark {
-    background-color: var(--grok-dark);
+  .bg-app-dark {
+    background-color: var(--app-dark);
   }
   
-  .bg-grok-sidebar {
-    background-color: var(--grok-sidebar);
+  .bg-app-sidebar {
+    background-color: var(--app-sidebar);
   }
   
-  .bg-grok-bubble {
-    background-color: var(--grok-bubble);
+  .bg-app-bubble {
+    background-color: var(--app-bubble);
   }
   
-  .bg-grok-blue {
-    background-color: var(--grok-blue);
+  .bg-app-blue {
+    background-color: var(--app-blue);
   }
   
-  .text-grok-blue {
-    color: var(--grok-blue);
+  .text-app-blue {
+    color: var(--app-blue);
   }
   
-  .border-grok-blue {
-    border-color: var(--grok-blue);
+  .border-app-blue {
+    border-color: var(--app-blue);
   }
   
-  .bg-grok-success {
-    background-color: var(--grok-success);
+  .bg-app-success {
+    background-color: var(--app-success);
   }
   
-  .text-grok-success {
-    color: var(--grok-success);
+  .text-app-success {
+    color: var(--app-success);
   }
   
-  .bg-grok-error {
-    background-color: var(--grok-error);
+  .bg-app-error {
+    background-color: var(--app-error);
   }
   
-  .text-grok-error {
-    color: var(--grok-error);
+  .text-app-error {
+    color: var(--app-error);
   }
 }
 
@@ -115,7 +115,7 @@
 }
 
 .overflow-y-auto::-webkit-scrollbar-track {
-  background: var(--grok-sidebar);
+  background: var(--app-sidebar);
 }
 
 .overflow-y-auto::-webkit-scrollbar-thumb {
@@ -132,7 +132,7 @@
   --tw-prose-body: hsl(0, 0%, 90%);
   --tw-prose-headings: hsl(0, 0%, 98%);
   --tw-prose-lead: hsl(0, 0%, 80%);
-  --tw-prose-links: var(--grok-blue);
+  --tw-prose-links: var(--app-blue);
   --tw-prose-bold: hsl(0, 0%, 98%);
   --tw-prose-counters: hsl(0, 0%, 70%);
   --tw-prose-bullets: hsl(0, 0%, 60%);
@@ -140,8 +140,8 @@
   --tw-prose-quotes: hsl(0, 0%, 80%);
   --tw-prose-quote-borders: hsl(0, 0%, 40%);
   --tw-prose-captions: hsl(0, 0%, 70%);
-  --tw-prose-code: hsl(120, 100%, 80%);
-  --tw-prose-pre-code: hsl(120, 100%, 80%);
+  --tw-prose-code: hsl(149, 93%, 35%);
+  --tw-prose-pre-code: hsl(149, 93%, 35%);
   --tw-prose-pre-bg: hsl(0, 0%, 12%);
   --tw-prose-th-borders: hsl(0, 0%, 40%);
   --tw-prose-td-borders: hsl(0, 0%, 30%);

@@ -7,13 +7,14 @@ import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { 
-  Menu, Ghost, History, Search, Paperclip, Mic, Send, 
-  Bot, Zap, Brain, Users, Crown 
+import {
+  Menu, Ghost, History, Search, Paperclip, Mic, Send,
+  Bot, Zap, Brain, Users, Crown, ArrowUp, Settings
 } from "lucide-react";
 import MessageBubble from "@/components/message-bubble";
 import FileUploadModal from "@/components/file-upload-modal";
 import TypingIndicator from "@/components/typing-indicator";
+import SettingsModal from "@/components/settings-modal";
 import type { ConversationWithMessages, Message } from "@shared/schema";
 
 interface ChatInterfaceProps {
@@ -35,13 +36,29 @@ export default function ChatInterface({ conversationId, onToggleSidebar, wsConne
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const [message, setMessage] = useState("");
   const [aiMode, setAiMode] = useState<AIMode>("fast");
   const [isPrivate, setIsPrivate] = useState(false);
   const [showFileModal, setShowFileModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [aiTyping, setAiTyping] = useState(false);
+  const [showTypingIndicator, setShowTypingIndicator] = useState(true);
+
+  // Load settings from localStorage
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('gladgpt-settings');
+    if (savedSettings) {
+      try {
+        const settings = JSON.parse(savedSettings);
+        setAiMode(settings.defaultAIMode || "fast");
+        setShowTypingIndicator(settings.showTypingIndicator !== false);
+      } catch (error) {
+        console.error('Failed to load settings:', error);
+      }
+    }
+  }, []);
   
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -177,7 +194,7 @@ export default function ChatInterface({ conversationId, onToggleSidebar, wsConne
   return (
     <>
       {/* Chat Header */}
-      <div className="bg-grok-dark border-b border-gray-700 p-4">
+      <div className="bg-gray-900 border-b border-gray-700 px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <button 
@@ -187,102 +204,62 @@ export default function ChatInterface({ conversationId, onToggleSidebar, wsConne
               <Menu className="w-5 h-5 text-gray-400" />
             </button>
             
-            {/* AI Mode Selector */}
-            <div className="flex items-center space-x-1 bg-grok-bubble rounded-lg p-1">
-              {AI_MODES.map((mode) => {
-                const Icon = mode.icon;
-                return (
-                  <button
-                    key={mode.id}
-                    onClick={() => setAiMode(mode.id)}
-                    className={cn(
-                      "px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center space-x-1",
-                      aiMode === mode.id 
-                        ? "bg-grok-blue text-white" 
-                        : "text-gray-300 hover:text-white"
-                    )}
-                    title={mode.description}
-                  >
-                    <Icon className="w-3 h-3" />
-                    <span>{mode.label}</span>
-                  </button>
-                );
-              })}
+            <div className="flex items-center space-x-2">
+              <h1 className="text-lg font-medium text-white">GLAD GPT</h1>
             </div>
           </div>
 
           <div className="flex items-center space-x-2">
-            {/* Privacy Toggle */}
+            {/* Settings Button */}
             <button 
-              className={cn(
-                "p-2 rounded-lg transition-colors",
-                isPrivate 
-                  ? "bg-purple-600 text-white" 
-                  : "text-gray-400 hover:text-white hover:bg-gray-700"
-              )}
-              onClick={() => setIsPrivate(!isPrivate)}
-              title="Private Chat"
+              className="p-2 hover:bg-red-700 rounded-lg transition-colors" 
+              title="Settings"
+              onClick={() => setShowSettingsModal(true)}
             >
-              <Ghost className="w-4 h-4" />
-            </button>
-            
-            {/* Chat History Button */}
-            <button 
-              className="p-2 hover:bg-gray-700 rounded-lg transition-colors" 
-              title="Chat History"
-            >
-              <History className="w-4 h-4 text-gray-400 hover:text-white" />
-            </button>
-
-            {/* Search Button */}
-            <button 
-              className="p-2 hover:bg-gray-700 rounded-lg transition-colors" 
-              title="Search Messages"
-            >
-              <Search className="w-4 h-4 text-gray-400 hover:text-white" />
+              <Settings className="w-4 h-4 text-gray-400 hover:text-white" />
             </button>
           </div>
         </div>
       </div>
 
       {/* Chat Messages Container */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {!conversationId || (conversation?.messages?.length === 0) ? (
-          /* Welcome Message */
-          <div className="text-center py-8">
-            <div className="w-16 h-16 bg-grok-blue rounded-xl flex items-center justify-center mx-auto mb-4">
-              <Bot className="w-8 h-8 text-white" />
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-3xl mx-auto px-4">
+          {!conversationId || (conversation?.messages?.length === 0) ? (
+            /* Welcome Message */
+            <div className="flex flex-col items-center justify-center h-full min-h-[60vh] text-center">
+              <h1 className="text-3xl font-medium text-white mb-8">Where should we begin?</h1>
             </div>
-            <h2 className="text-2xl font-semibold text-white mb-2">What do you want to know?</h2>
-            <p className="text-gray-400">Ask me anything - I'm here to help with coding, analysis, creative writing, and more.</p>
-          </div>
-        ) : (
-          /* Messages */
-          conversation?.messages?.map((msg: Message) => (
-            <MessageBubble 
-              key={msg.id} 
-              message={msg} 
-              isUser={msg.role === 'user'}
-              user={user}
-            />
-          ))
-        )}
+          ) : (
+            /* Messages */
+            <div className="py-8 space-y-6">
+              {conversation?.messages?.map((msg: Message) => (
+                <MessageBubble 
+                  key={msg.id} 
+                  message={msg} 
+                  isUser={msg.role === 'user'}
+                  user={user}
+                />
+              ))}
+            </div>
+          )}
 
-        {/* Typing Indicator */}
-        {aiTyping && <TypingIndicator />}
-        
-        <div ref={messagesEndRef} />
+          {/* Typing Indicator */}
+          {aiTyping && showTypingIndicator && <TypingIndicator />}
+          
+          <div ref={messagesEndRef} />
+        </div>
       </div>
 
       {/* Input Area */}
-      <div className="border-t border-gray-700 p-4">
-        <div className="max-w-4xl mx-auto">
+      <div className="p-4">
+        <div className="max-w-3xl mx-auto">
           <div className="relative">
-            <div className="flex items-end space-x-3 bg-grok-bubble rounded-2xl p-4">
+            <div className="flex items-end space-x-3 bg-gray-800 rounded-3xl border border-gray-600 p-3">
               
               {/* File Attachment */}
               <button 
-                className="p-2 text-gray-400 hover:text-white transition-colors"
+                className="p-2 text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-gray-700"
                 onClick={() => setShowFileModal(true)}
                 title="Attach File"
               >
@@ -296,15 +273,15 @@ export default function ChatInterface({ conversationId, onToggleSidebar, wsConne
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask anything..."
-                  className="w-full bg-transparent text-white placeholder-gray-400 resize-none outline-none border-none min-h-[24px] max-h-32"
+                  placeholder="Ask anything"
+                  className="w-full bg-transparent text-white placeholder-gray-400 resize-none outline-none border-none min-h-[24px] max-h-32 text-base"
                   rows={1}
                 />
               </div>
               
               {/* Voice Input */}
               <button 
-                className="p-2 text-gray-400 hover:text-white transition-colors" 
+                className="p-2 text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-gray-700" 
                 title="Voice Input"
               >
                 <Mic className="w-4 h-4" />
@@ -314,48 +291,33 @@ export default function ChatInterface({ conversationId, onToggleSidebar, wsConne
               <Button
                 onClick={handleSendMessage}
                 disabled={!message.trim() || sendMessageMutation.isPending}
-                className="p-2 bg-grok-blue text-white rounded-xl hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className={cn(
+                  "p-2 rounded-lg transition-colors",
+                  message.trim() 
+                    ? "bg-white text-black hover:bg-gray-200" 
+                    : "bg-gray-600 text-gray-400 cursor-not-allowed"
+                )}
               >
-                <Send className="w-4 h-4" />
+                <ArrowUp className="w-4 h-4" />
               </Button>
-            </div>
-            
-            {/* Character Counter & Status */}
-            <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
-              <div className="flex items-center space-x-2">
-                <span>{message.length}/4000</span>
-                <span className="w-1 h-1 bg-gray-500 rounded-full"></span>
-                <span className="capitalize">{aiMode} Mode</span>
-                {isPrivate && (
-                  <>
-                    <span className="w-1 h-1 bg-gray-500 rounded-full"></span>
-                    <span className="text-purple-400">Private</span>
-                  </>
-                )}
-                {wsConnected && (
-                  <>
-                    <span className="w-1 h-1 bg-gray-500 rounded-full"></span>
-                    <span className="text-green-400">Connected</span>
-                  </>
-                )}
-              </div>
-              <div className="text-xs">
-                By messaging Grok, you agree to our{" "}
-                <a href="#" className="text-grok-blue hover:underline">Terms</a>
-                {" "}and{" "}
-                <a href="#" className="text-grok-blue hover:underline">Privacy Policy</a>
-              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* File Upload Modal */}
-      <FileUploadModal 
+      <FileUploadModal
         isOpen={showFileModal}
         onClose={() => setShowFileModal(false)}
         onUpload={handleFileUpload}
       />
+
+      {/* Settings Modal */}
+      <SettingsModal
+        isOpen={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
+      />
+
     </>
   );
 }
