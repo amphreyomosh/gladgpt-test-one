@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage.js";
 import { setupAuth, isAuthenticated } from "./auth.js";
-import { enhancedOpenAIService } from "./openai.js";
+import { enhancedOpenAIService } from "./openai-service.js";
 import { insertConversationSchema, insertMessageSchema } from "../shared/schema.js";
 import multer from "multer";
 import fs from "node:fs/promises";

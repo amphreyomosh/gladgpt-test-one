@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import { Configuration, OpenAIApi } from "openai";
 import dotenv from "dotenv";
 import axios from "axios";
 import { JSDOM } from "jsdom";
@@ -6,9 +6,10 @@ import { JSDOM } from "jsdom";
 // Load environment variables
 dotenv.config();
 
-const openai = new OpenAI({ 
-apiKey: process.env.OPENAI_API_KEY
+const configuration = new Configuration({
+  apiKey: process.env.OPENAI_API_KEY
 });
+const openai = new OpenAIApi(configuration);
 
 export type AIMode = "fast" | "auto" | "expert" | "heavy" | "code_architect" | "research_assistant" | "academic_writer";
 
