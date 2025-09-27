@@ -26,9 +26,9 @@ const app: Express = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Serve static files from the client/dist directory in production
+// Serve static files from the dist/public directory in production
 if (process.env.NODE_ENV === 'production') {
-  const clientDistPath = path.join(process.cwd(), 'client', 'dist');
+  const clientDistPath = path.join(process.cwd(), 'dist', 'public');
   if (fs.existsSync(clientDistPath)) {
     app.use(express.static(clientDistPath));
     log(`Serving static files from ${clientDistPath}`);
@@ -88,7 +88,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 if (process.env.NODE_ENV === 'production') {
   // In production, serve the built frontend
   app.get('*', (req, res) => {
-    res.sendFile(path.join(process.cwd(), 'client', 'dist', 'index.html'));
+    res.sendFile(path.join(process.cwd(), 'dist', 'public', 'index.html'));
   });
 } else {
   // In development, just return a simple message
